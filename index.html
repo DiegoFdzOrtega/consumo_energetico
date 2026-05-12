@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧠 RAM Challenge — Python vs C</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap');
+  
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--orange:#ff8c00;--blue:#00d4ff;--bg:#0f111a;--card:#1a1d2e}
+  
+  body{font-family:'Fira Code',monospace;background:var(--bg);color:#e0e0e0;line-height:1.6}
+  
+  header{padding:50px 20px;text-align:left;max-width:1000px;margin:0 auto;border-bottom:2px solid #ffffff05}
+  h1{font-size:2.2em;color:var(--orange);text-transform:uppercase;letter-spacing:-1px}
+  .status{display:inline-block;padding:4px 12px;background:#ff8c0022;color:var(--orange);font-size:0.7em;border-radius:20px;margin-top:10px}
+
+  main{max-width:1000px;margin:0 auto;padding:40px 20px}
+  
+  .grid{display:grid;grid-template-columns: 1.2fr 0.8fr;gap:30px}
+  @media(max-width:850px){.grid{grid-template-columns:1fr}}
+
+  .concept{background:var(--card);padding:25px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+  .concept h2{font-size:1.1em;margin-bottom:15px;color:var(--blue)}
+  
+  /* Visualizador de Memoria */
+  .mem-container{margin:25px 0}
+  .mem-row{margin-bottom:20px}
+  .mem-info{display:flex;justify-content:space-between;font-size:0.85em;margin-bottom:8px}
+  .track{background:#000;height:30px;border-radius:6px;overflow:hidden;border:1px solid #333;position:relative}
+  .fill{height:100%;transition:width 2s cubic-bezier(0.16, 1, 0.3, 1)}
+  .fill-py{background:var(--orange);width:0}
+  .fill-c{background:var(--blue);width:0}
+
+  /* Código */
+  .code-area{display:grid;gap:15px}
+  .snippet{background:#000;padding:15px;border-radius:8px;font-size:0.75em;border:1px solid #ffffff10}
+  .snippet header{padding:0 0 10px 0;margin-bottom:10px;border-bottom:1px solid #222;font-weight:600;color:#666}
+  .orange{color:var(--orange)} .blue{color:var(--blue)}
+  .dim{color:#555}
+
+  .terminal{background:#000;padding:20px;border-radius:8px;margin-top:30px;border-left:4px solid var(--blue);font-size:0.85em}
+  .prompt{color:#00ff00}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧠 DATA OVERLOAD<span class="orange">.sys</span></h1>
+  <div class="status">Análisis de Huella de Memoria (RAM)</div>
+</header>
+
+<main>
+  <div class="grid">
+    <section>
+      <div class="concept">
+        <h2>// el experimento</h2>
+        <p>¿Cuánta memoria ocupa realmente una lista de <strong>1,000,000 de enteros</strong>?</p>
+        <p style="font-size:0.9em;color:#888;margin-top:10px">
+          En <strong>C</strong>, un entero ocupa 4 bytes exactos. En <strong>Python</strong>, cada número es un objeto completo con metadatos (referencias, contador de ciclos, tipo).
+        </p>
+
+        <div class="mem-container">
+          <div class="mem-row">
+            <div class="mem-info"><span>Python List (Objetos)</span><span class="orange">~36.0 MB</span></div>
+            <div class="track"><div class="fill fill-py" id="barPy"></div></div>
+          </div>
+          <div class="mem-row">
+            <div class="mem-info"><span>C Array (Primitivos)</span><span class="blue">~3.8 MB</span></div>
+            <div class="track"><div class="fill fill-c" id="barC"></div></div>
+          </div>
+        </div>
+        
+        <p class="dim" style="font-size:0.7em">// C es aproximadamente 10 veces más eficiente en el uso de memoria para datos masivos.</p>
+      </div>
+
+      <div class="terminal">
+        <span class="prompt">admin@lab:~$</span> size ./binario_c<br>
+        <span class="dim">text: 1540, data: 480, bss: 4000064...</span><br>
+        <span class="prompt">admin@lab:~$</span> python3 -c "import sys; print(sys.getsizeof([0]*1000000))"<br>
+        <span class="dim">8000056 bytes (solo la estructura de la lista)</span>
+      </div>
+    </section>
+
+    <section class="code-area">
+      <div class="snippet">
+        <header><span class="orange">●</span> memory_test.py</header>
+        <code style="color:#ce9178">import <span style="color:#dcdcaa">sys</span><br>
+        <span class="dim"># Lista de 1M de elementos</span><br>
+        data = [i <span style="color:#569cd6">for</span> i <span style="color:#569cd6">in</span> range(<span style="color:#b5cea8">1_000_000</span>)]<br>
+        print(sys.getsizeof(data))</code>
+      </div>
+
+      <div class="snippet">
+        <header><span class="blue">●</span> memory_test.c</header>
+        <code style="color:#4ec9b0">#include <span style="color:#ce9178">&lt;stdlib.h&gt;</span><br>
+        <span class="dim">// Array estático de 1M</span><br>
+        <span style="color:#569cd6">int</span> data[<span style="color:#b5cea8">1000000</span>];<br>
+        <span style="color:#569cd6">int</span> main() { <span style="color:#569cd6">return</span> <span style="color:#b5cea8">0</span>; }</code>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  window.onload = () => {
+    setTimeout(() => {
+      document.getElementById('barPy').style.width = '90%';
+      document.getElementById('barC').style.width = '10%';
+    }, 500);
+  };
+</script>
+
+</body>
+</html>
